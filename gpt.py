@@ -1,4 +1,5 @@
 import torch
+from bigram import BigramLanguageModel
 
 # Open and read the input file
 with open('data/input.txt', 'r', encoding='utf-8') as f:
@@ -6,7 +7,8 @@ with open('data/input.txt', 'r', encoding='utf-8') as f:
 
 # Create a sorted list of all the characters in the text
 chars = sorted(list(set(text)))
-print(len(chars))
+vocab_size = len(chars)
+
 
 # Create a mapping from characters to integers
 stoi = { ch:i for i,ch in enumerate(chars) }
@@ -14,8 +16,6 @@ itos = { i:ch for i,ch in enumerate(chars) }
 encode = lambda s: [stoi[c] for c in s]  # encoder takes a str, outputs a list of ints
 decode = lambda l: ''.join([itos[i] for i in l]) # decoder takes a list of ints, outputs a str
 
-print(encode('hi there'))
-print(decode(encode('hi there')))
 
 # Encode text and wrap it in a torch tensor
 data = torch.tensor(encode(text), dtype=torch.long)
@@ -44,3 +44,8 @@ for b in range(batch_size):
         context = xb[b, :t+1]
         target = yb[b,t]
         print(f"when input is {context.tolist()}, target is {target}")
+
+model = BigramLanguageModel(vocab_size)
+logits, loss = model(xb, yb)
+print(logits.shape)
+# RESUME AT 27:00!!!
