@@ -1,4 +1,6 @@
 import torch
+from mpmath import ln
+
 from bigram import BigramLanguageModel
 
 # Open and read the input file
@@ -43,9 +45,16 @@ for b in range(batch_size):
     for t in range(block_size):
         context = xb[b, :t+1]
         target = yb[b,t]
-        print(f"when input is {context.tolist()}, target is {target}")
 
 model = BigramLanguageModel(vocab_size)
 logits, loss = model(xb, yb)
 print(logits.shape)
-# RESUME AT 27:00!!!
+print(loss)
+
+expectedLoss = -ln(1/65)
+print(expectedLoss)
+
+idx = torch.zeros((1, 1), dtype=torch.long) # create a 1x1 (Batch x Time) tensor to start
+print(decode(model.generate(idx, max_new_tokens=100)[0].tolist()))
+
+# RESUME AT 29:00!!!
